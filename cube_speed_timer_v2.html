@@ -1,0 +1,336 @@
+<div style="padding: 1rem; max-width: 600px; margin: 0 auto;">
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <h1 style="margin: 0 0 1rem 0; font-size: 28px; font-weight: 500;">Cube Speed Timer</h1>
+    
+    <!-- Cube Type Selector -->
+    <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; justify-content: center;">
+      <button id="cube2x2Btn" style="padding: 8px 16px; border: 0.5px solid var(--border-strong); background: var(--surface-2); border-radius: var(--radius); cursor: pointer; font-size: 14px; font-weight: 500;">2x2</button>
+      <button id="cube3x3Btn" style="padding: 8px 16px; border: 2px solid var(--border-accent); background: var(--surface-2); border-radius: var(--radius); cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-accent);">3x3</button>
+    </div>
+  </div>
+
+  <!-- Scramble Display -->
+  <div style="background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; min-height: 60px;">
+    <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Scramble</p>
+    <p id="scramble" style="margin: 0; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; word-break: break-word;">R' U2 F R U</p>
+  </div>
+
+  <!-- Phase Indicator -->
+  <div style="text-align: center; margin-bottom: 1rem;">
+    <p id="phaseIndicator" style="margin: 0; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Ready • Press Space</p>
+  </div>
+
+  <!-- Timer Display -->
+  <div id="timerContainer" style="background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 2rem 1rem; margin-bottom: 1.5rem; text-align: center;">
+    <p id="timer" style="margin: 0; font-size: 72px; font-weight: 500; font-family: var(--font-mono); color: var(--text-primary);">0.00</p>
+  </div>
+
+  <!-- Inspection Warning -->
+  <div id="inspectionWarning" style="display: none; background: var(--bg-warning); border: 0.5px solid var(--border-warning); border-radius: var(--radius); padding: 12px; margin-bottom: 1rem; text-align: center;">
+    <p style="margin: 0; font-size: 13px; color: var(--text-warning);">⚠ Inspection time exceeded • +2 penalty applied</p>
+  </div>
+
+  <!-- Controls -->
+  <div style="display: flex; gap: 8px; margin-bottom: 2rem; justify-content: center;">
+    <button id="startBtn" style="padding: 12px 24px; background: var(--fill-accent); color: var(--on-accent); border: none; border-radius: var(--radius); cursor: pointer; font-size: 14px; font-weight: 500;">Start (Space)</button>
+    <button id="resetBtn" style="padding: 12px 24px; border: 0.5px solid var(--border-strong); background: var(--surface-2); border-radius: var(--radius); cursor: pointer; font-size: 14px; font-weight: 500;">Reset</button>
+    <button id="newScrambleBtn" style="padding: 12px 24px; border: 0.5px solid var(--border-strong); background: var(--surface-2); border-radius: var(--radius); cursor: pointer; font-size: 14px; font-weight: 500;">New Scramble</button>
+  </div>
+
+  <!-- Rules Info -->
+  <div style="background: var(--surface-0); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; font-size: 12px; color: var(--text-secondary);">
+    <p style="margin: 0 0 8px 0; font-weight: 500; color: var(--text-primary);">15 Second Inspection Rules:</p>
+    <ul style="margin: 0; padding-left: 1.2rem; line-height: 1.6;">
+      <li>Press space to start 15 second inspection</li>
+      <li>You can view the cube during inspection</li>
+      <li>After 15 seconds, press space to start timer</li>
+      <li>Over 15 seconds = +2 second penalty</li>
+      <li>Can't touch cube during inspection</li>
+    </ul>
+  </div>
+
+  <!-- Times History -->
+  <div style="background: var(--surface-1); border: 0.5px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="margin: 0; font-size: 16px; font-weight: 500;">Times</h3>
+      <span id="statsCount" style="font-size: 13px; color: var(--text-secondary);">0 solves</span>
+    </div>
+    
+    <!-- Stats -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1rem;">
+      <div style="background: var(--surface-2); border-radius: var(--radius); padding: 12px; text-align: center;">
+        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">Best</p>
+        <p id="bestTime" style="margin: 0; font-size: 18px; font-weight: 500; font-family: var(--font-mono);">-</p>
+      </div>
+      <div style="background: var(--surface-2); border-radius: var(--radius); padding: 12px; text-align: center;">
+        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">Average</p>
+        <p id="avgTime" style="margin: 0; font-size: 18px; font-weight: 500; font-family: var(--font-mono);">-</p>
+      </div>
+      <div style="background: var(--surface-2); border-radius: var(--radius); padding: 12px; text-align: center;">
+        <p style="margin: 0 0 4px 0; font-size: 12px; color: var(--text-secondary);">Worst</p>
+        <p id="worstTime" style="margin: 0; font-size: 18px; font-weight: 500; font-family: var(--font-mono);">-</p>
+      </div>
+    </div>
+
+    <!-- Times List -->
+    <div id="timesList" style="max-height: 300px; overflow-y: auto;">
+      <p style="margin: 0; font-size: 13px; color: var(--text-secondary); text-align: center;">No times yet</p>
+    </div>
+
+    <button id="clearBtn" style="width: 100%; margin-top: 1rem; padding: 8px; border: 0.5px solid var(--border-strong); background: transparent; border-radius: var(--radius); cursor: pointer; font-size: 12px; color: var(--text-secondary);">Clear history</button>
+  </div>
+</div>
+
+<script>
+const generateScramble = (isCube2x2) => {
+  const moves2x2 = ['R', 'U', 'F'];
+  const moves3x3 = ['R', 'L', 'U', 'D', 'F', 'B'];
+  const moves = isCube2x2 ? moves2x2 : moves3x3;
+  const modifiers = ['', "'", '2'];
+  
+  const scrambleLength = isCube2x2 ? 9 : 20;
+  let scramble = [];
+  let lastMove = null;
+  
+  for (let i = 0; i < scrambleLength; i++) {
+    let move;
+    do {
+      move = moves[Math.floor(Math.random() * moves.length)];
+    } while (move === lastMove);
+    
+    const modifier = modifiers[Math.floor(Math.random() * modifiers.length)];
+    scramble.push(move + modifier);
+    lastMove = move;
+  }
+  
+  return scramble.join(' ');
+};
+
+let startTime = null;
+let timerInterval = null;
+let isRunning = false;
+let currentCube = '3x3';
+let times = { '2x2': [], '3x3': [] };
+
+// States: ready, inspecting, solving, stopped
+let currentState = 'ready';
+let inspectionStartTime = null;
+let inspectionPenalty = false;
+
+// Load times from localStorage
+const loadTimes = () => {
+  const saved = localStorage.getItem('cubeTimes');
+  if (saved) {
+    times = JSON.parse(saved);
+  }
+};
+
+// Save times to localStorage
+const saveTimes = () => {
+  localStorage.setItem('cubeTimes', JSON.stringify(times));
+};
+
+loadTimes();
+
+const updatePhaseIndicator = () => {
+  const indicator = document.getElementById('phaseIndicator');
+  const timerContainer = document.getElementById('timerContainer');
+  
+  if (currentState === 'ready') {
+    indicator.textContent = 'Ready • Press Space';
+    indicator.style.color = 'var(--text-secondary)';
+    timerContainer.style.borderColor = 'var(--border)';
+  } else if (currentState === 'inspecting') {
+    indicator.textContent = 'Inspecting';
+    indicator.style.color = 'var(--text-accent)';
+    timerContainer.style.borderColor = 'var(--border-accent)';
+  } else if (currentState === 'solving') {
+    indicator.textContent = 'Solving';
+    indicator.style.color = 'var(--text-success)';
+    timerContainer.style.borderColor = 'var(--border-success)';
+  } else if (currentState === 'stopped') {
+    indicator.textContent = 'Stopped • Press Space for Next';
+    indicator.style.color = 'var(--text-secondary)';
+    timerContainer.style.borderColor = 'var(--border)';
+  }
+};
+
+const updateInspectionTimer = () => {
+  const elapsed = (Date.now() - inspectionStartTime) / 1000;
+  document.getElementById('timer').textContent = elapsed.toFixed(2);
+  
+  if (elapsed > 15) {
+    inspectionPenalty = true;
+    document.getElementById('inspectionWarning').style.display = 'block';
+  }
+};
+
+const updateSolveTimer = () => {
+  const elapsed = (Date.now() - startTime) / 1000;
+  let penalty = inspectionPenalty ? 2 : 0;
+  document.getElementById('timer').textContent = (elapsed + penalty).toFixed(2);
+};
+
+const updateDisplay = () => {
+  const list = times[currentCube];
+  const statsCount = document.getElementById('statsCount');
+  const bestTime = document.getElementById('bestTime');
+  const avgTime = document.getElementById('avgTime');
+  const worstTime = document.getElementById('worstTime');
+  const timesList = document.getElementById('timesList');
+  
+  statsCount.textContent = `${list.length} solve${list.length !== 1 ? 's' : ''}`;
+  
+  if (list.length === 0) {
+    bestTime.textContent = '-';
+    avgTime.textContent = '-';
+    worstTime.textContent = '-';
+    timesList.innerHTML = '<p style="margin: 0; font-size: 13px; color: var(--text-secondary); text-align: center;">No times yet</p>';
+    return;
+  }
+  
+  const best = Math.min(...list);
+  const worst = Math.max(...list);
+  const avg = list.reduce((a, b) => a + b) / list.length;
+  
+  bestTime.textContent = best.toFixed(2);
+  avgTime.textContent = avg.toFixed(2);
+  worstTime.textContent = worst.toFixed(2);
+  
+  timesList.innerHTML = list
+    .map((time, idx) => `
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid var(--border);">
+        <span style="font-size: 13px; color: var(--text-secondary);">#${list.length - idx}</span>
+        <span style="font-family: var(--font-mono); font-size: 14px;">${time.toFixed(2)}s</span>
+      </div>
+    `)
+    .reverse()
+    .join('');
+};
+
+const startInspection = () => {
+  if (currentState === 'ready') {
+    currentState = 'inspecting';
+    inspectionStartTime = Date.now();
+    inspectionPenalty = false;
+    document.getElementById('inspectionWarning').style.display = 'none';
+    timerInterval = setInterval(updateInspectionTimer, 10);
+    updatePhaseIndicator();
+  }
+};
+
+const startSolve = () => {
+  if (currentState === 'inspecting') {
+    currentState = 'solving';
+    clearInterval(timerInterval);
+    startTime = Date.now();
+    timerInterval = setInterval(updateSolveTimer, 10);
+    updatePhaseIndicator();
+  }
+};
+
+const stopSolve = () => {
+  if (currentState === 'solving') {
+    currentState = 'stopped';
+    clearInterval(timerInterval);
+    
+    const penalty = inspectionPenalty ? 2 : 0;
+    const elapsed = ((Date.now() - startTime) / 1000) + penalty;
+    times[currentCube].push(elapsed);
+    saveTimes();
+    updateDisplay();
+    updatePhaseIndicator();
+  }
+};
+
+// Space bar handler
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    
+    if (currentState === 'ready') {
+      startInspection();
+    } else if (currentState === 'inspecting') {
+      startSolve();
+    } else if (currentState === 'solving') {
+      stopSolve();
+    } else if (currentState === 'stopped') {
+      currentState = 'ready';
+      document.getElementById('timer').textContent = '0.00';
+      document.getElementById('inspectionWarning').style.display = 'none';
+      updatePhaseIndicator();
+    }
+  }
+});
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  if (currentState === 'ready') {
+    startInspection();
+  } else if (currentState === 'inspecting') {
+    startSolve();
+  } else if (currentState === 'solving') {
+    stopSolve();
+  } else if (currentState === 'stopped') {
+    currentState = 'ready';
+    document.getElementById('timer').textContent = '0.00';
+    document.getElementById('inspectionWarning').style.display = 'none';
+    updatePhaseIndicator();
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  currentState = 'ready';
+  clearInterval(timerInterval);
+  document.getElementById('timer').textContent = '0.00';
+  document.getElementById('inspectionWarning').style.display = 'none';
+  updatePhaseIndicator();
+});
+
+document.getElementById('newScrambleBtn').addEventListener('click', () => {
+  const isCube2x2 = currentCube === '2x2';
+  document.getElementById('scramble').textContent = generateScramble(isCube2x2);
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (confirm(`Clear all ${currentCube} times?`)) {
+    times[currentCube] = [];
+    saveTimes();
+    updateDisplay();
+  }
+});
+
+document.getElementById('cube2x2Btn').addEventListener('click', () => {
+  currentCube = '2x2';
+  currentState = 'ready';
+  clearInterval(timerInterval);
+  document.getElementById('timer').textContent = '0.00';
+  document.getElementById('inspectionWarning').style.display = 'none';
+  document.getElementById('cube2x2Btn').style.borderColor = 'var(--border-accent)';
+  document.getElementById('cube2x2Btn').style.color = 'var(--text-accent)';
+  document.getElementById('cube3x3Btn').style.borderColor = 'var(--border)';
+  document.getElementById('cube3x3Btn').style.color = 'var(--text-primary)';
+  document.getElementById('scramble').textContent = generateScramble(true);
+  updateDisplay();
+  updatePhaseIndicator();
+});
+
+document.getElementById('cube3x3Btn').addEventListener('click', () => {
+  currentCube = '3x3';
+  currentState = 'ready';
+  clearInterval(timerInterval);
+  document.getElementById('timer').textContent = '0.00';
+  document.getElementById('inspectionWarning').style.display = 'none';
+  document.getElementById('cube3x3Btn').style.borderColor = 'var(--border-accent)';
+  document.getElementById('cube3x3Btn').style.color = 'var(--text-accent)';
+  document.getElementById('cube2x2Btn').style.borderColor = 'var(--border)';
+  document.getElementById('cube2x2Btn').style.color = 'var(--text-primary)';
+  document.getElementById('scramble').textContent = generateScramble(false);
+  updateDisplay();
+  updatePhaseIndicator();
+});
+
+// Initialize
+document.getElementById('scramble').textContent = generateScramble(false);
+updateDisplay();
+updatePhaseIndicator();
+</script>
